@@ -48,22 +48,33 @@ function App() {
 
   const handleDelete = async (id: number) => {
     if (!window.confirm("Bạn chắc chắn muốn xóa chứ?")) return;
+
+    const previousTodos = todos;
+
+    setTodos(todos.filter((todo) => todo.id !== id));
+
     try {
       await axios.delete(`${API_URL}/${id}`);
-      setTodos(todos.filter((todo) => todo.id !== id));
     } catch (error) {
       console.error("Lỗi khi xóa:", error);
+      alert("Xóa thất bại!");
+      setTodos(previousTodos);
     }
   };
 
   const handleToggle = async (todo: Todo) => {
-    try {
-      const updatedTodo = { ...todo, completed: !todo.completed };
-      await axios.put(`${API_URL}/${todo.id}`, updatedTodo);
+    const previousTodos = todos;
 
-      setTodos(todos.map((t) => (t.id === todo.id ? updatedTodo : t)));
+    const updatedTodo = { ...todo, completed: !todo.completed };
+
+    setTodos(todos.map((t) => (t.id === todo.id ? updatedTodo : t)));
+
+    try {
+      await axios.put(`${API_URL}/${todo.id}`, updatedTodo);
     } catch (error) {
       console.error("Lỗi khi cập nhật:", error);
+      alert("Cập nhật thất bại!");
+      setTodos(previousTodos);
     }
   };
 
